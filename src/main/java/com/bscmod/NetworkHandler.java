@@ -45,12 +45,14 @@ public class NetworkHandler extends Thread {
     private volatile Instant lastKeepalive = Instant.now();
 
     public static String activeLobby = "";
+    public static String activeHubId = "";
     public static long lastPingTime = 0;
     public static volatile String currentSplashDiscordId = "";
     private int receivedHeartbeats = 0;
     private final AtomicBoolean connecting = new AtomicBoolean(false);
 
     private static final Pattern HUB_PATTERN = Pattern.compile("hub\\s+(\\d+)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern ID_PATTERN = Pattern.compile("(mega\\d+[A-Z]?)", Pattern.CASE_INSENSITIVE);
 
     @Override
     public void run() {
@@ -228,6 +230,11 @@ public class NetworkHandler extends Thread {
             activeLobby = matcher.group(1);
             detectedLobby = matcher.group(1);
             lastPingTime = System.currentTimeMillis();
+        }
+
+        Matcher idMatcher = ID_PATTERN.matcher(actualContent);
+        if (idMatcher.find()) {
+            activeHubId = idMatcher.group(1);
         }
 
         Minecraft client = Minecraft.getInstance();
