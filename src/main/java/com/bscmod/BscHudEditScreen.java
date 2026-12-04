@@ -5,6 +5,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
+import org.joml.Vector2f;
 import org.jspecify.annotations.NonNull;
 import org.lwjgl.glfw.GLFW;
 
@@ -15,6 +16,7 @@ public class BscHudEditScreen extends Screen {
     private boolean draggingBingo = false, resizingBingo = false;
     private boolean draggingTimer = false, resizingTimer = false;
     private boolean draggingGuide = false, resizingGuide = false;
+    private boolean draggingWaypoint = false, resizingWaypoint = false;
     private double dragOffsetX, dragOffsetY;
 
     public BscHudEditScreen(Screen parent) {
@@ -51,6 +53,19 @@ public class BscHudEditScreen extends Screen {
             renderEditorElement(context, "Bingo Guide", BscConfig.bingoGuideX, BscConfig.bingoGuideY, BscConfig.bingoGuideWidth, HowToBingoDisplay.INSTANCE.calculateTextHeight(this.font),
                     BscConfig.bingoGuideScale, draggingGuide, resizingGuide, false);
             HowToBingoDisplay.INSTANCE.renderGuide(context, this.font);
+        }
+
+        // --- Render HUD 4: Shared Waypoints ---
+        if (BscConfig.showWaypoints) {
+            renderEditorElement(context, "Shared Waypoints", BscConfig.waypointHudX, BscConfig.waypointHudY,
+                    WaypointHud.BASE_WIDTH, WaypointHud.BASE_HEIGHT, BscConfig.waypointHudScale, draggingWaypoint, resizingWaypoint, true);
+            // Preview of the list, scaled and coloured like the real HUD
+            context.pose().pushMatrix();
+            context.pose().translateLocal(new Vector2f(BscConfig.waypointHudX, BscConfig.waypointHudY));
+            context.pose().scale(BscConfig.waypointHudScale, BscConfig.waypointHudScale);
+            context.text(this.font, "§lShared Waypoints", 0, 0, BscConfig.waypointHudColor, true);
+            context.text(this.font, "↑ Example item §7120m §8(0, 0, 0)", 0, 11, BscConfig.waypointHudColor, true);
+            context.pose().popMatrix();
         }
 
         // Footer Instructions
@@ -96,6 +111,9 @@ public class BscHudEditScreen extends Screen {
         // Check Bingo Card
         if (BscConfig.displayBingoCard && checkInput(mouseButtonEvent.x(), mouseButtonEvent.y(), BscConfig.bingoHudX, BscConfig.bingoHudY, 130, BscBingoHud.calculateTotalHeight(), BscConfig.bingoHudScale, "bingo")) return true;
 
+        // Check Shared Waypoints
+        if (BscConfig.showWaypoints && checkInput(mouseButtonEvent.x(), mouseButtonEvent.y(), BscConfig.waypointHudX, BscConfig.waypointHudY, WaypointHud.BASE_WIDTH, WaypointHud.BASE_HEIGHT, BscConfig.waypointHudScale, "waypoint")) return true;
+
         return super.mouseClicked(mouseButtonEvent, bl);
     }
 
@@ -117,6 +135,7 @@ public class BscHudEditScreen extends Screen {
                 case "bingo" -> resizingBingo = true;
                 case "timer" -> resizingTimer = true;
                 case "guide" -> resizingGuide = true;
+                case "waypoint" -> resizingWaypoint = true;
             }
             return true;
         }
@@ -126,6 +145,7 @@ public class BscHudEditScreen extends Screen {
                 case "bingo" -> draggingBingo = true;
                 case "timer" -> draggingTimer = true;
                 case "guide" -> draggingGuide = true;
+                case "waypoint" -> draggingWaypoint = true;
             }
             dragOffsetX = mx - x;
             dragOffsetY = my - y;
@@ -145,6 +165,8 @@ public class BscHudEditScreen extends Screen {
 
             BscConfig.bingoGuideScale = scale;
             BscConfig.bingoGuideWidth = (int) (300 * scale);
+        } else if (resizingWaypoint) {
+            BscConfig.waypointHudScale = Math.clamp((float) ((mouseButtonEvent.x() - BscConfig.waypointHudX) / WaypointHud.BASE_WIDTH), 0.5f, 3.0f);
         } else if (draggingBingo) {
             BscConfig.bingoHudX = (int) (mouseButtonEvent.x() - dragOffsetX);
             BscConfig.bingoHudY = (int) (mouseButtonEvent.y() - dragOffsetY);
@@ -154,6 +176,9 @@ public class BscHudEditScreen extends Screen {
         } else if (draggingGuide) {
             BscConfig.bingoGuideX = (int) (mouseButtonEvent.x() - dragOffsetX);
             BscConfig.bingoGuideY = (int) (mouseButtonEvent.y() - dragOffsetY);
+        } else if (draggingWaypoint) {
+            BscConfig.waypointHudX = (int) (mouseButtonEvent.x() - dragOffsetX);
+            BscConfig.waypointHudY = (int) (mouseButtonEvent.y() - dragOffsetY);
         }
         return true;
     }
@@ -161,6 +186,7 @@ public class BscHudEditScreen extends Screen {
     @Override
     public boolean mouseReleased(@NonNull MouseButtonEvent mouseButtonEvent) {
         draggingBingo = resizingBingo = draggingTimer = resizingTimer = draggingGuide = resizingGuide = false;
+        draggingWaypoint = resizingWaypoint = false;
         BscConfig.save();
         return super.mouseReleased(mouseButtonEvent);
     }
