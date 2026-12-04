@@ -69,8 +69,9 @@ public class BscScreen extends Screen {
         drawTab(context, "General", y + 125, currentTab == 0);
         drawTab(context, "Splashes", y + 155, currentTab == 1);
         drawTab(context, "Mining", y + 185, currentTab == 2);
-        drawTab(context, "Events", y + 215, currentTab == 3);
-        drawTab(context, "Bingo Roles", y + 245, currentTab == 4);
+        drawTab(context, "Waypoints", y + 215, currentTab == 5);
+        drawTab(context, "Events", y + 245, currentTab == 3);
+        drawTab(context, "Bingo Roles", y + 275, currentTab == 4);
 
         context.pose().pushMatrix();
         context.pose().translateLocal(new Vector2f(x + 140f, y + 25f));
@@ -82,6 +83,7 @@ public class BscScreen extends Screen {
             case 2 -> "Mining Pings";
             case 3 -> "Event Pings";
             case 4 -> "Community Roles";
+            case 5 -> "Crystal Hollows Waypoints";
             default -> "";
         };
         drawSectionHeader(context, headerTitle);
@@ -103,7 +105,7 @@ public class BscScreen extends Screen {
         context.pose().popMatrix();
         context.disableScissor();
 
-        if (currentTab != 1) renderScrollbar(context, mouseX, mouseY);
+        renderScrollbar(context, mouseX, mouseY);
 
         renderFooter(context);
 
@@ -255,13 +257,16 @@ public class BscScreen extends Screen {
             context.fill(0, currY, 80, currY + 15, hReset ? 0xFFFF5555 : 0xFF882222);
             context.centeredText(this.font, "Reset Defaults", 40, currY + 3, 0xFFFFFFFF);
         } else if (currentTab == 1) {
-            drawSetting(context, "Show Screen Alerts", "Display a large title in the center of your screen.", 10, BscConfig.showTitle, relMouseX, relMouseY);
-            drawSliderSetting(context, "Alert Duration", BscConfig.alertDuration, 40, relMouseX, relMouseY);
-            drawColorSetting(context, "Alert Color", BscConfig.titleColor, 75, relMouseX, relMouseY);
-            drawSetting(context, "Play Sound", "Play a notification sound when a splash is detected.", 110, BscConfig.playSound, relMouseX, relMouseY);
-            drawSetting(context, "Ironman Only", "Only show splash notifications while on an Ironman profile.", 145, BscConfig.ironmanOnly, relMouseX, relMouseY);
-            drawSetting(context, "Bingo Only", "Only show splash notifications while on a Bingo profile.", 180, BscConfig.bingoOnly, relMouseX, relMouseY);
-            drawSetting(context, "Hub Warp Button", "Adds a [WARP] button to splash notifications.", 215, BscConfig.showHubWarp, relMouseX, relMouseY);
+            drawSetting(context, "Show Screen Alerts", "Display a large title in the center of your screen.", currY + 10, BscConfig.showTitle, relMouseX, relMouseY);
+            drawSliderSetting(context, "Alert Duration", BscConfig.alertDuration, currY + 40, relMouseX, relMouseY);
+            drawColorSetting(context, "Alert Color", BscConfig.titleColor, currY + 75, relMouseX, relMouseY);
+            drawSetting(context, "Play Sound", "Play a notification sound when a splash is detected.", currY + 110, BscConfig.playSound, relMouseX, relMouseY);
+            drawSetting(context, "Ironman Only", "Only show splash notifications while on an Ironman profile.", currY + 145, BscConfig.ironmanOnly, relMouseX, relMouseY);
+            drawSetting(context, "Bingo Only", "Only show splash notifications while on a Bingo profile.", currY + 180, BscConfig.bingoOnly, relMouseX, relMouseY);
+            drawSetting(context, "Hub Warp Button", "Adds a [WARP] button to splash notifications.", currY + 215, BscConfig.showHubWarp, relMouseX, relMouseY);
+            drawSubHeader(context, "Splashing", currY + 250);
+            drawSetting(context, "IQ's Way", "Right-click a hub request to copy \"@human hub N kat | mega...\".", currY + 270, BscConfig.iqWay, relMouseX, relMouseY);
+            drawSetting(context, "May's Way", "Right-click a hub request to copy \"@human hub N at kat | mega...\".", currY + 305, BscConfig.mayWay, relMouseX, relMouseY);
         } else if (currentTab == 4) {
             String lastCat = "";
             for (BingoRolesRenderer.RoleData role : BingoRolesRenderer.ROLES) {
@@ -275,6 +280,26 @@ public class BscScreen extends Screen {
                 context.text(this.font, "§8" + role.desc, 4, currY + 14, 0xFFAAAAAA, false);
                 currY += 32;
             }
+        } else if (currentTab == 5) {
+            drawSubHeader(context, "Shared Waypoints", currY);
+            currY += 20;
+            drawSetting(context, "Display Shared Waypoints", "Display HUD for Shared Waypoints in your current lobby", currY, BscConfig.showWaypoints, relMouseX, relMouseY);
+            currY += SPACING;
+            drawSetting(context, "Waypoint Bingo Only", "Only display the Shared Waypoints HUD on a Bingo profile.", currY, BscConfig.waypointHudBingoOnly, relMouseX, relMouseY);
+            currY += SPACING;
+            drawColorSetting(context, "Waypoint Text", BscConfig.waypointHudColor, currY, relMouseX, relMouseY);
+            currY += (SPACING + 10);
+            drawSubHeader(context, "Waypoint Display", currY);
+            currY += 20;
+            drawSetting(context, "Show Key Guardian", "Show Key Guardian waypoints on your HUD.", currY, BscConfig.wpKeyGuardian, relMouseX, relMouseY);
+            currY += SPACING;
+            drawSetting(context, "Show Flawless Gemstones", "Show Flawless Ruby, Amber, Jade and Amethyst waypoints on your HUD.", currY, BscConfig.wpFlawlessGem, relMouseX, relMouseY);
+            currY += SPACING;
+            drawSetting(context, "Show Prehistoric Egg", "Show Prehistoric Egg waypoints on your HUD.", currY, BscConfig.wpPrehistoricEgg, relMouseX, relMouseY);
+            currY += SPACING;
+            drawSetting(context, "Show Pickonimbus 2000", "Show Pickonimbus 2000 waypoints on your HUD.", currY, BscConfig.wpPickonimbus, relMouseX, relMouseY);
+            currY += SPACING;
+            drawSetting(context, "Show Blue Goblin Egg", "Show Blue Goblin Egg waypoints on your HUD.", currY, BscConfig.wpBlueGoblinEgg, relMouseX, relMouseY);
         } else {
             int count = (currentTab == 2) ? 12 : 6;
             for (int i = 0; i < count; i++) {
@@ -374,9 +399,10 @@ public class BscScreen extends Screen {
     private float getMaxScroll() {
         return switch (currentTab) {
             case 0 -> 280;
-            case 1 -> 50;
+            case 1 -> 80;
             case 2 -> 250;
             case 4 -> (BingoRolesRenderer.ROLES.size() * 40);
+            case 5 -> 360;
             default -> 0;
         };
     }
@@ -438,8 +464,9 @@ public class BscScreen extends Screen {
         if (isHovering(mouseButtonEvent.x(), mouseButtonEvent.y(), x + 5, y + 120, 110, 20)) { currentTab = 0; scrollAmount = 0; return true; }
         if (isHovering(mouseButtonEvent.x(), mouseButtonEvent.y(), x + 5, y + 150, 110, 20)) { currentTab = 1; scrollAmount = 0; return true; }
         if (isHovering(mouseButtonEvent.x(), mouseButtonEvent.y(), x + 5, y + 180, 110, 20)) { currentTab = 2; scrollAmount = 0; return true; }
-        if (isHovering(mouseButtonEvent.x(), mouseButtonEvent.y(), x + 5, y + 210, 110, 20)) { currentTab = 3; scrollAmount = 0; return true; }
-        if (isHovering(mouseButtonEvent.x(), mouseButtonEvent.y(), x + 5, y + 240, 110, 20)) { currentTab = 4; scrollAmount = 0; return true; }
+        if (isHovering(mouseButtonEvent.x(), mouseButtonEvent.y(), x + 5, y + 210, 110, 20)) { currentTab = 5; scrollAmount = 0; return true; }
+        if (isHovering(mouseButtonEvent.x(), mouseButtonEvent.y(), x + 5, y + 240, 110, 20)) { currentTab = 3; scrollAmount = 0; return true; }
+        if (isHovering(mouseButtonEvent.x(), mouseButtonEvent.y(), x + 5, y + 270, 110, 20)) { currentTab = 4; scrollAmount = 0; return true; }
 
         double relX = (mouseButtonEvent.x() - (x + 140)) / CONTENT_SCALE;
         double relY = (mouseButtonEvent.y() - (y + 50)) / CONTENT_SCALE;
@@ -479,7 +506,26 @@ public class BscScreen extends Screen {
             if (isHovering(relX, relY, tx, cY + 145, 28, 12)) { BscConfig.ironmanOnly = !BscConfig.ironmanOnly; BscConfig.save(); return true; }
             if (isHovering(relX, relY, tx, cY + 180, 28, 12)) { BscConfig.bingoOnly = !BscConfig.bingoOnly; BscConfig.save(); return true; }
             if (isHovering(relX, relY, tx, cY + 215, 28, 12)) { BscConfig.showHubWarp = !BscConfig.showHubWarp; BscConfig.save(); return true; }
-        } else {
+            if (isHovering(relX, relY, tx, cY + 270, 28, 12)) { BscConfig.iqWay = !BscConfig.iqWay; BscConfig.save(); return true; }
+            if (isHovering(relX, relY, tx, cY + 305, 28, 12)) { BscConfig.mayWay = !BscConfig.mayWay; BscConfig.save(); return true; }
+        } else if (currentTab == 5) {
+            int cY = -(int) scrollAmount + 20;
+            if (isHovering(relX, relY, tx, cY, 28, 12)) { BscConfig.showWaypoints = !BscConfig.showWaypoints; BscConfig.save(); return true; }
+            cY += SPACING;
+            if (isHovering(relX, relY, tx, cY, 28, 12)) { BscConfig.waypointHudBingoOnly = !BscConfig.waypointHudBingoOnly; BscConfig.save(); return true; }
+            cY += SPACING;
+            if (isHovering(relX, relY, tx, cY, 28, 12)) { BscConfig.waypointHudColor = getNextColor(BscConfig.waypointHudColor); BscConfig.save(); return true; }
+            cY += (SPACING + 10) + 20;
+            if (isHovering(relX, relY, tx, cY, 28, 12)) { BscConfig.wpKeyGuardian = !BscConfig.wpKeyGuardian; BscConfig.save(); return true; }
+            cY += SPACING;
+            if (isHovering(relX, relY, tx, cY, 28, 12)) { BscConfig.wpFlawlessGem = !BscConfig.wpFlawlessGem; BscConfig.save(); return true; }
+            cY += SPACING;
+            if (isHovering(relX, relY, tx, cY, 28, 12)) { BscConfig.wpPrehistoricEgg = !BscConfig.wpPrehistoricEgg; BscConfig.save(); return true; }
+            cY += SPACING;
+            if (isHovering(relX, relY, tx, cY, 28, 12)) { BscConfig.wpPickonimbus = !BscConfig.wpPickonimbus; BscConfig.save(); return true; }
+            cY += SPACING;
+            if (isHovering(relX, relY, tx, cY, 28, 12)) { BscConfig.wpBlueGoblinEgg = !BscConfig.wpBlueGoblinEgg; BscConfig.save(); return true; }
+        } else if (currentTab == 2 || currentTab == 3) {
             int sY = -(int) scrollAmount;
             for (int i = 0; i < (currentTab == 2 ? 12 : 6); i++) {
                 if (isHovering(relX, relY, tx, sY + (SPACING * i), 28, 12)) {

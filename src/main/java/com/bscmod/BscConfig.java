@@ -26,9 +26,22 @@ public class BscConfig {
     public static boolean ironmanOnly = false;
     public static boolean bingoOnly = false;
     public static boolean showHubWarp = false;
+    public static boolean shareWaypoints = true;
+    public static boolean showWaypoints = true;
+    public static boolean waypointHudBingoOnly = false;
 
     public static boolean bingoCardBingoProfileOnly = false;
 
+    // Splashing: right-click a "Request join for Hub #N (mega...)" message to copy a ready-made ping
+    public static boolean iqWay = false, mayWay = false;
+
+    public static int waypointHudX = 10;
+    public static int waypointHudY = 100;
+    public static float waypointHudScale = 1.0f;
+    public static int waypointHudColor = 0xFFFFAA00;
+
+    // Which items get shared as waypoints (robot parts are always shared)
+    public static boolean wpKeyGuardian = true, wpFlawlessGem = true, wpPrehistoricEgg = true, wpPickonimbus = true, wpBlueGoblinEgg = true;
     public static int bingoHudX = 10;
     public static int bingoHudY = 60;
     public static float bingoHudScale = 1.0f;
@@ -70,7 +83,21 @@ public class BscConfig {
             data.ironmanOnly = ironmanOnly;
             data.bingoOnly = bingoOnly;
             data.showHubWarp = showHubWarp;
+            data.shareWaypoints = shareWaypoints;
+            data.showWaypoints = showWaypoints;
+            data.waypointHudBingoOnly = waypointHudBingoOnly;
+            data.waypointHudX = waypointHudX;
+            data.waypointHudY = waypointHudY;
+            data.waypointHudScale = waypointHudScale;
+            data.waypointHudColor = waypointHudColor;
+            data.wpKeyGuardian = wpKeyGuardian;
+            data.wpFlawlessGem = wpFlawlessGem;
+            data.wpPrehistoricEgg = wpPrehistoricEgg;
+            data.wpPickonimbus = wpPickonimbus;
+            data.wpBlueGoblinEgg = wpBlueGoblinEgg;
             data.bingoCardBingoProfileOnly = bingoCardBingoProfileOnly;
+            data.iqWay = iqWay;
+            data.mayWay = mayWay;
             data.completedGoals = completedGoals;
             data.lastBingoSession = lastBingoSession;
             data.bingoHudX = bingoHudX;
@@ -132,7 +159,21 @@ public class BscConfig {
                 ironmanOnly = data.ironmanOnly;
                 bingoOnly = data.bingoOnly;
                 showHubWarp = data.showHubWarp;
+                shareWaypoints = data.shareWaypoints;
+                showWaypoints = data.showWaypoints;
+                waypointHudBingoOnly = data.waypointHudBingoOnly;
+                waypointHudX = data.waypointHudX;
+                waypointHudY = data.waypointHudY;
+                waypointHudScale = data.waypointHudScale;
+                waypointHudColor = data.waypointHudColor;
+                wpKeyGuardian = data.wpKeyGuardian;
+                wpFlawlessGem = data.wpFlawlessGem;
+                wpPrehistoricEgg = data.wpPrehistoricEgg;
+                wpPickonimbus = data.wpPickonimbus;
+                wpBlueGoblinEgg = data.wpBlueGoblinEgg;
                 bingoCardBingoProfileOnly = data.bingoCardBingoProfileOnly;
+                iqWay = data.iqWay;
+                mayWay = data.mayWay;
                 completedGoals = data.completedGoals != null ? data.completedGoals : new ArrayList<>();
                 lastBingoSession = data.lastBingoSession != null ? data.lastBingoSession : "";
                 bingoHudX = data.bingoHudX;
@@ -178,6 +219,12 @@ public class BscConfig {
     private static class ConfigData {
         boolean receivePings = true, showTitle = true, displayBingoCard = false, displayBingoGuide = true, playSound = true, ironmanOnly = false, bingoOnly = false, showHubWarp = false;
         boolean bingoCardBingoProfileOnly = false;
+        boolean iqWay = false, mayWay = false;
+        boolean shareWaypoints = true, showWaypoints = true, waypointHudBingoOnly = false;
+        int waypointHudX = 10, waypointHudY = 100;
+        float waypointHudScale = 1.0f;
+        int waypointHudColor = 0xFFFFAA00;
+        boolean wpKeyGuardian = true, wpFlawlessGem = true, wpPrehistoricEgg = true, wpPickonimbus = true, wpBlueGoblinEgg = true;
         long alertDuration = 4;
         int titleColor = 0xFF00FFFF;
         List<String> completedGoals = new ArrayList<>();
