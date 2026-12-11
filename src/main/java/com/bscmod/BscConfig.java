@@ -34,6 +34,7 @@ public class BscConfig {
 
     // Splashing: right-click a "Request join for Hub #N (mega...)" message to copy a ready-made ping
     public static boolean iqWay = false, mayWay = false;
+    public static boolean splasherMode = false;
 
     public static int waypointHudX = 10;
     public static int waypointHudY = 100;
@@ -97,6 +98,7 @@ public class BscConfig {
             data.wpBlueGoblinEgg = wpBlueGoblinEgg;
             data.bingoCardBingoProfileOnly = bingoCardBingoProfileOnly;
             data.iqWay = iqWay;
+            data.splasherMode = splasherMode;
             data.mayWay = mayWay;
             data.completedGoals = completedGoals;
             data.lastBingoSession = lastBingoSession;
@@ -173,6 +175,7 @@ public class BscConfig {
                 wpBlueGoblinEgg = data.wpBlueGoblinEgg;
                 bingoCardBingoProfileOnly = data.bingoCardBingoProfileOnly;
                 iqWay = data.iqWay;
+                splasherMode = data.splasherMode;
                 mayWay = data.mayWay;
                 completedGoals = data.completedGoals != null ? data.completedGoals : new ArrayList<>();
                 lastBingoSession = data.lastBingoSession != null ? data.lastBingoSession : "";
@@ -219,7 +222,7 @@ public class BscConfig {
     private static class ConfigData {
         boolean receivePings = true, showTitle = true, displayBingoCard = false, displayBingoGuide = true, playSound = true, ironmanOnly = false, bingoOnly = false, showHubWarp = false;
         boolean bingoCardBingoProfileOnly = false;
-        boolean iqWay = false, mayWay = false;
+        boolean iqWay = false, mayWay = false, splasherMode = false;
         boolean shareWaypoints = true, showWaypoints = true, waypointHudBingoOnly = false;
         int waypointHudX = 10, waypointHudY = 100;
         float waypointHudScale = 1.0f;

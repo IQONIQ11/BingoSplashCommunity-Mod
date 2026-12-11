@@ -72,6 +72,7 @@ public class BscScreen extends Screen {
         drawTab(context, "Waypoints", y + 215, currentTab == 5);
         drawTab(context, "Events", y + 245, currentTab == 3);
         drawTab(context, "Bingo Roles", y + 275, currentTab == 4);
+        if (BscConfig.splasherMode) drawTab(context, "Splashing", y + 305, currentTab == 6);
 
         context.pose().pushMatrix();
         context.pose().translateLocal(new Vector2f(x + 140f, y + 25f));
@@ -84,6 +85,7 @@ public class BscScreen extends Screen {
             case 3 -> "Event Pings";
             case 4 -> "Community Roles";
             case 5 -> "Crystal Hollows Waypoints";
+            case 6 -> "Splashing";
             default -> "";
         };
         drawSectionHeader(context, headerTitle);
@@ -256,6 +258,8 @@ public class BscScreen extends Screen {
             boolean hReset = relMouseX >= 0 && relMouseX <= 80 && relMouseY >= currY && relMouseY <= currY + 15;
             context.fill(0, currY, 80, currY + 15, hReset ? 0xFFFF5555 : 0xFF882222);
             context.centeredText(this.font, "Reset Defaults", 40, currY + 3, 0xFFFFFFFF);
+            currY += (SPACING + 10);
+            drawSetting(context, "Splasher Mode", "Shows the Splashing tab with IQ's Way and May's Way.", currY, BscConfig.splasherMode, relMouseX, relMouseY);
         } else if (currentTab == 1) {
             drawSetting(context, "Show Screen Alerts", "Display a large title in the center of your screen.", currY + 10, BscConfig.showTitle, relMouseX, relMouseY);
             drawSliderSetting(context, "Alert Duration", BscConfig.alertDuration, currY + 40, relMouseX, relMouseY);
@@ -264,9 +268,10 @@ public class BscScreen extends Screen {
             drawSetting(context, "Ironman Only", "Only show splash notifications while on an Ironman profile.", currY + 145, BscConfig.ironmanOnly, relMouseX, relMouseY);
             drawSetting(context, "Bingo Only", "Only show splash notifications while on a Bingo profile.", currY + 180, BscConfig.bingoOnly, relMouseX, relMouseY);
             drawSetting(context, "Hub Warp Button", "Adds a [WARP] button to splash notifications.", currY + 215, BscConfig.showHubWarp, relMouseX, relMouseY);
-            drawSubHeader(context, "Splashing", currY + 250);
-            drawSetting(context, "IQ's Way", "Right-click a hub request to copy \"@human hub N kat | mega...\".", currY + 270, BscConfig.iqWay, relMouseX, relMouseY);
-            drawSetting(context, "May's Way", "Right-click a hub request to copy \"@human hub N at kat | mega...\".", currY + 305, BscConfig.mayWay, relMouseX, relMouseY);
+        } else if (currentTab == 6) {
+            drawSubHeader(context, "Splashing", currY);
+            drawSetting(context, "IQ's Way", "Click a hub request in chat to copy \"@human hub N kat | mega...\".", currY + 20, BscConfig.iqWay, relMouseX, relMouseY);
+            drawSetting(context, "May's Way", "Click a hub request in chat to copy \"@human hub N at kat | mega...\".", currY + 20 + SPACING, BscConfig.mayWay, relMouseX, relMouseY);
         } else if (currentTab == 4) {
             String lastCat = "";
             for (BingoRolesRenderer.RoleData role : BingoRolesRenderer.ROLES) {
@@ -398,11 +403,12 @@ public class BscScreen extends Screen {
 
     private float getMaxScroll() {
         return switch (currentTab) {
-            case 0 -> 280;
+            case 0 -> 360;
             case 1 -> 80;
             case 2 -> 250;
             case 4 -> (BingoRolesRenderer.ROLES.size() * 40);
             case 5 -> 360;
+            case 6 -> 0;
             default -> 0;
         };
     }
@@ -467,6 +473,7 @@ public class BscScreen extends Screen {
         if (isHovering(mouseButtonEvent.x(), mouseButtonEvent.y(), x + 5, y + 210, 110, 20)) { currentTab = 5; scrollAmount = 0; return true; }
         if (isHovering(mouseButtonEvent.x(), mouseButtonEvent.y(), x + 5, y + 240, 110, 20)) { currentTab = 3; scrollAmount = 0; return true; }
         if (isHovering(mouseButtonEvent.x(), mouseButtonEvent.y(), x + 5, y + 270, 110, 20)) { currentTab = 4; scrollAmount = 0; return true; }
+        if (BscConfig.splasherMode && isHovering(mouseButtonEvent.x(), mouseButtonEvent.y(), x + 5, y + 300, 110, 20)) { currentTab = 6; scrollAmount = 0; return true; }
 
         double relX = (mouseButtonEvent.x() - (x + 140)) / CONTENT_SCALE;
         double relY = (mouseButtonEvent.y() - (y + 50)) / CONTENT_SCALE;
@@ -497,6 +504,12 @@ public class BscScreen extends Screen {
             if (isHovering(relX, relY, tx, cY, 28, 12)) { BscConfig.timerTextColor = getNextColor(BscConfig.timerTextColor); BscConfig.save(); return true; }
             cY += (SPACING + 20);
             if (isHovering(relX, relY, 0, cY, 80, 15)) { resetAllToDefaults(); return true; }
+            cY += (SPACING + 10);
+            if (isHovering(relX, relY, tx, cY, 28, 12)) {
+                BscConfig.splasherMode = !BscConfig.splasherMode;
+                if (!BscConfig.splasherMode && currentTab == 6) currentTab = 0;
+                BscConfig.save(); return true;
+            }
         } else if (currentTab == 1) {
             int cY = -(int) scrollAmount;
             if (isHovering(relX, relY, tx, cY + 10, 28, 12)) { BscConfig.showTitle = !BscConfig.showTitle; BscConfig.save(); return true; }
@@ -506,8 +519,11 @@ public class BscScreen extends Screen {
             if (isHovering(relX, relY, tx, cY + 145, 28, 12)) { BscConfig.ironmanOnly = !BscConfig.ironmanOnly; BscConfig.save(); return true; }
             if (isHovering(relX, relY, tx, cY + 180, 28, 12)) { BscConfig.bingoOnly = !BscConfig.bingoOnly; BscConfig.save(); return true; }
             if (isHovering(relX, relY, tx, cY + 215, 28, 12)) { BscConfig.showHubWarp = !BscConfig.showHubWarp; BscConfig.save(); return true; }
-            if (isHovering(relX, relY, tx, cY + 270, 28, 12)) { BscConfig.iqWay = !BscConfig.iqWay; BscConfig.save(); return true; }
-            if (isHovering(relX, relY, tx, cY + 305, 28, 12)) { BscConfig.mayWay = !BscConfig.mayWay; BscConfig.save(); return true; }
+        } else if (currentTab == 6) {
+            int cY = -(int) scrollAmount + 20;
+            if (isHovering(relX, relY, tx, cY, 28, 12)) { BscConfig.iqWay = !BscConfig.iqWay; BscConfig.save(); return true; }
+            cY += SPACING;
+            if (isHovering(relX, relY, tx, cY, 28, 12)) { BscConfig.mayWay = !BscConfig.mayWay; BscConfig.save(); return true; }
         } else if (currentTab == 5) {
             int cY = -(int) scrollAmount + 20;
             if (isHovering(relX, relY, tx, cY, 28, 12)) { BscConfig.showWaypoints = !BscConfig.showWaypoints; BscConfig.save(); return true; }

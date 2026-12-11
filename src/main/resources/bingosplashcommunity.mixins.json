@@ -3,8 +3,7 @@
 	"package": "com.bscmod.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"AbstractContainerScreenMixin",
-		"MixinChatScreen"
+		"AbstractContainerScreenMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

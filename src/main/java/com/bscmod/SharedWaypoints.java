@@ -54,6 +54,12 @@ public final class SharedWaypoints {
             "Control Switch", "Electron Transmitter", "FTX 3070",
             "Robotron Reflector", "Superlite Motor", "Synthetic Heart");
 
+    private static final List<String> FLAWLESS_GEMS = List.of(
+            "Flawless Ruby", "Flawless Amber", "Flawless Jade", "Flawless Amethyst");
+
+    private static final List<String> OTHER_ITEMS = List.of(
+            "Prehistoric Egg", "Pickonimbus 2000", "Blue Goblin Egg");
+
     private static final long DEFAULT_TTL_MS = 30 * 60 * 1000L;
     private static final long MAX_TTL_S = 60 * 60;
     private static final int MAX_STORED = 200;
@@ -78,6 +84,20 @@ public final class SharedWaypoints {
     private static BlockPos activeMenuChest = null;
     private static boolean menuInspected = false;
     private static boolean menuReported = false;
+
+    /** Lobby ID from /locraw output in chat: {"server":"mini123A",...}. Only set if the player runs /locraw. */
+    private static final Pattern LOCRAW_SERVER = Pattern.compile("\"server\"\\s*:\\s*\"((?:mini|mega)\\d{1,4}[A-Z]{1,2})\"");
+    private static volatile String chatServerId = null;
+
+    // "LOOT CHEST COLLECTED" reward box in chat. Each line arrives as its own chat message:
+    // top bar, header, REWARDS, reward lines, closing bar.
+    private static final long REWARD_CLICK_WINDOW_MS = 15000;
+    private static boolean rewardBoxOpen = false;
+    private static String rewardBoxPart = null;
+    private static boolean rewardBoxLockpicked = false;
+
+    // Key Guardian is a mob, so it is found by its name tag. Each entity is reported once per lobby.
+    private static final Set<Integer> reportedGuardians = ConcurrentHashMap.newKeySet();
 
     // ------------------------------------------------------------------
     // Setup
@@ -198,23 +218,12 @@ public final class SharedWaypoints {
         return out;
     }
 
-    /** Lobby ID from /locraw output in chat: {"server":"mini123A",...}. Only set if the player runs /locraw. */
-    private static final Pattern LOCRAW_SERVER = Pattern.compile("\"server\"\\s*:\\s*\"((?:mini|mega)\\d{1,4}[A-Z]{1,2})\"");
-    private static volatile String chatServerId = null;
-
     private static void onChatMessage(Component message) {
         String raw = message.getString();
         Matcher m = LOCRAW_SERVER.matcher(raw);
         if (m.find()) chatServerId = m.group(1);
         handleRewardLine(ChatFormatting.stripFormatting(raw));
     }
-
-    // "LOOT CHEST COLLECTED" reward box in chat. Each line arrives as its own chat message:
-    // top bar, header, REWARDS, reward lines, closing bar.
-    private static final long REWARD_CLICK_WINDOW_MS = 15000;
-    private static boolean rewardBoxOpen = false;
-    private static String rewardBoxPart = null;
-    private static boolean rewardBoxLockpicked = false;
 
     private static void handleRewardLine(String rawLine) {
         if (rawLine == null) return;
@@ -238,13 +247,8 @@ public final class SharedWaypoints {
         if (rewardBoxPart == null) rewardBoxPart = matchWaypointItem(line);
     }
 
-    private static final List<String> FLAWLESS_GEMS = List.of(
-            "Flawless Ruby", "Flawless Amber", "Flawless Jade", "Flawless Amethyst");
 
-    private static final List<String> OTHER_ITEMS = List.of(
-            "Prehistoric Egg", "Pickonimbus 2000", "Blue Goblin Egg");
-
-    /** Every find is shared. The Waypoint Targets toggles only control which shared waypoints you see. */
+    /** Every find is shared. The config toggles only control what each player sees on their HUD. */
     private static String matchWaypointItem(String line) {
         String part = matchPart(line);
         if (part != null) return part;
@@ -256,9 +260,6 @@ public final class SharedWaypoints {
         }
         return null;
     }
-
-    // Key Guardian is a mob, so it is found by its name tag. Each entity is reported once per lobby.
-    private static final Set<Integer> reportedGuardians = ConcurrentHashMap.newKeySet();
 
     private static void scanKeyGuardians(Minecraft mc) {
         if (currentServerId == null || mc.level == null) return;
@@ -330,7 +331,7 @@ public final class SharedWaypoints {
             // Chest GUIs that did NOT come from clicking a chest block (Auction House, Bazaar...) are ignored.
             if (openedFromChestClick) {
                 activeMenuChest = lastChestPos;
-                // The player is opening this chest now, so they don't need a waypoint for it any more.
+                // The player is opening this chest now, so they don't need a waypoint for it anymore.
                 claimed.put(makeKey(currentServerId, activeMenuChest.getX(), activeMenuChest.getY(), activeMenuChest.getZ()),
                         System.currentTimeMillis() + DEFAULT_TTL_MS);
             }
@@ -450,7 +451,7 @@ public final class SharedWaypoints {
         return out;
     }
 
-    /** Viewing filter: the Waypoint Targets toggles decide which shared waypoints this player sees. */
+    /** Display-only filter: the Waypoint Display toggles decide what this player sees. */
     static boolean itemShownOnHud(String item) {
         return switch (item) {
             case "Key Guardian" -> BscConfig.wpKeyGuardian;
