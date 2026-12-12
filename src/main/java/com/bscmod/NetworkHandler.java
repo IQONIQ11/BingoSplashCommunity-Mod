@@ -260,7 +260,7 @@ public class NetworkHandler extends Thread {
                                     .withBold(true)
                     ));
 
-                    PromptOverlayApi.setOverlay(new SplashPartyOverlay(senderName, command));
+                    if (BscConfig.showSplashPartyOverlay) PromptOverlayApi.setOverlay(new SplashPartyOverlay(senderName, command));
                 }
                 // Otherwise, show the WARP button if there's no p join was detected
                 else if (BscConfig.showHubWarp && !finalLobby.isEmpty()) {
@@ -273,7 +273,7 @@ public class NetworkHandler extends Thread {
                                     .withBold(true)
                     ));
 
-                    PromptOverlayApi.setOverlay(new SplashPartyOverlay(senderName, command));
+                    if (BscConfig.showSplashPartyOverlay) PromptOverlayApi.setOverlay(new SplashPartyOverlay(senderName, command));
                 }
             }
 

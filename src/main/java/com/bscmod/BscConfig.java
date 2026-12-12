@@ -36,6 +36,10 @@ public class BscConfig {
     public static boolean iqWay = false, mayWay = false;
     public static boolean splasherMode = false;
 
+    // Prompt-overlay prompts
+    public static boolean showSplashPartyOverlay = true;
+    public static boolean showHubRequestOverlay = true;
+
     public static int waypointHudX = 10;
     public static int waypointHudY = 100;
     public static float waypointHudScale = 1.0f;
@@ -100,6 +104,8 @@ public class BscConfig {
             data.iqWay = iqWay;
             data.splasherMode = splasherMode;
             data.mayWay = mayWay;
+            data.showSplashPartyOverlay = showSplashPartyOverlay;
+            data.showHubRequestOverlay = showHubRequestOverlay;
             data.completedGoals = completedGoals;
             data.lastBingoSession = lastBingoSession;
             data.bingoHudX = bingoHudX;
@@ -177,6 +183,8 @@ public class BscConfig {
                 iqWay = data.iqWay;
                 splasherMode = data.splasherMode;
                 mayWay = data.mayWay;
+                showSplashPartyOverlay = data.showSplashPartyOverlay;
+                showHubRequestOverlay = data.showHubRequestOverlay;
                 completedGoals = data.completedGoals != null ? data.completedGoals : new ArrayList<>();
                 lastBingoSession = data.lastBingoSession != null ? data.lastBingoSession : "";
                 bingoHudX = data.bingoHudX;
@@ -223,6 +231,7 @@ public class BscConfig {
         boolean receivePings = true, showTitle = true, displayBingoCard = false, displayBingoGuide = true, playSound = true, ironmanOnly = false, bingoOnly = false, showHubWarp = false;
         boolean bingoCardBingoProfileOnly = false;
         boolean iqWay = false, mayWay = false, splasherMode = false;
+        boolean showSplashPartyOverlay = true, showHubRequestOverlay = true;
         boolean shareWaypoints = true, showWaypoints = true, waypointHudBingoOnly = false;
         int waypointHudX = 10, waypointHudY = 100;
         float waypointHudScale = 1.0f;
