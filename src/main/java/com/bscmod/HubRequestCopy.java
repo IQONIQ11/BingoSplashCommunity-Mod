@@ -1,7 +1,8 @@
 package com.bscmod;
 
+import com.bscmod.overlays.HubRequestCopyOverlay;
+import net.dungeonhub.promptoverlay.PromptOverlayApi;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -40,6 +41,13 @@ public final class HubRequestCopy {
         if (message.getStyle().getClickEvent() != null) return message;
         String ping = convert(message.getString());
         if (ping == null) return message;
+
+        // Prompt Overlay (if installed) shows the ping as a key-pressable prompt;
+        // the chat click event below stays as the fallback for everyone else.
+        if (BscConfig.showHubRequestOverlay) {
+            PromptOverlayApi.setOverlay(new HubRequestCopyOverlay(ping));
+        }
+
         Style style = Style.EMPTY
                 .withClickEvent(new ClickEvent.CopyToClipboard(ping))
                 .withHoverEvent(new HoverEvent.ShowText(Component.literal("§7Click to copy §e" + ping)));
