@@ -28,6 +28,7 @@ public final class WaypointHud {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.gui.hud.isHidden()) return;
             if (!BscConfig.receivePings || !BscConfig.showWaypoints) return;
+            if (BscConfig.waypointHudBingoOnly && !HypixelUtils.getProfileType().equalsIgnoreCase("Bingo")) return;
             if (mc.gui.screen() instanceof BscScreen || mc.gui.screen() instanceof BscHudEditScreen) return;
 
             List<SharedWaypoints.Waypoint> list = SharedWaypoints.visibleWaypoints();
