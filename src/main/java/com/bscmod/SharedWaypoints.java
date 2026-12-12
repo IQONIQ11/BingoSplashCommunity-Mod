@@ -395,7 +395,7 @@ public final class SharedWaypoints {
         try {
             String server = p[1];
             if (!WIRE_SERVER_ID.matcher(server).matches()) return;
-            String item = matchPart(p[2]);
+            String item = matchWaypointItem(p[2]);
             if (item == null) return;
 
             int x = Integer.parseInt(p[3]);
