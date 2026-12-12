@@ -28,7 +28,7 @@ public class BscConfig {
     public static boolean showHubWarp = false;
 
     public static boolean bingoCardBingoProfileOnly = false;
-    public static boolean warnHubSwap = false;
+    public static boolean warnHubSwap = true;
 
     public static int bingoHudX = 10;
     public static int bingoHudY = 60;
@@ -181,7 +181,7 @@ public class BscConfig {
     private static class ConfigData {
         boolean receivePings = true, showTitle = true, displayBingoCard = false, displayBingoGuide = true, playSound = true, ironmanOnly = false, bingoOnly = false, showHubWarp = false;
         boolean bingoCardBingoProfileOnly = false;
-        boolean warnHubSwap = false;
+        boolean warnHubSwap = true;
         long alertDuration = 4;
         int titleColor = 0xFF00FFFF;
         List<String> completedGoals = new ArrayList<>();
