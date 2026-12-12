@@ -31,6 +31,7 @@ public class BscConfig {
     public static boolean waypointHudBingoOnly = false;
 
     public static boolean bingoCardBingoProfileOnly = false;
+    public static boolean warnHubSwap = true;
 
     // Splashing: right-click a "Request join for Hub #N (mega...)" message to copy a ready-made ping
     public static boolean iqWay = false, mayWay = false;
@@ -106,6 +107,7 @@ public class BscConfig {
             data.mayWay = mayWay;
             data.showSplashPartyOverlay = showSplashPartyOverlay;
             data.showHubRequestOverlay = showHubRequestOverlay;
+            data.warnHubSwap = warnHubSwap;
             data.completedGoals = completedGoals;
             data.lastBingoSession = lastBingoSession;
             data.bingoHudX = bingoHudX;
@@ -185,6 +187,7 @@ public class BscConfig {
                 mayWay = data.mayWay;
                 showSplashPartyOverlay = data.showSplashPartyOverlay;
                 showHubRequestOverlay = data.showHubRequestOverlay;
+                warnHubSwap = data.warnHubSwap;
                 completedGoals = data.completedGoals != null ? data.completedGoals : new ArrayList<>();
                 lastBingoSession = data.lastBingoSession != null ? data.lastBingoSession : "";
                 bingoHudX = data.bingoHudX;
@@ -232,6 +235,7 @@ public class BscConfig {
         boolean bingoCardBingoProfileOnly = false;
         boolean iqWay = false, mayWay = false, splasherMode = false;
         boolean showSplashPartyOverlay = true, showHubRequestOverlay = true;
+        boolean warnHubSwap = true;
         boolean shareWaypoints = true, showWaypoints = true, waypointHudBingoOnly = false;
         int waypointHudX = 10, waypointHudY = 100;
         float waypointHudScale = 1.0f;

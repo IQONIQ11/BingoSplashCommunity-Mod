@@ -262,13 +262,14 @@ public class BscScreen extends Screen {
             drawSetting(context, "Splasher Mode", "Shows the Splashing tab with IQ's Way and May's Way.", currY, BscConfig.splasherMode, relMouseX, relMouseY);
         } else if (currentTab == 1) {
             drawSetting(context, "Show Screen Alerts", "Display a large title in the center of your screen.", currY + 10, BscConfig.showTitle, relMouseX, relMouseY);
-            drawSliderSetting(context, "Alert Duration", BscConfig.alertDuration, currY + 40, relMouseX, relMouseY);
-            drawColorSetting(context, "Alert Color", BscConfig.titleColor, currY + 75, relMouseX, relMouseY);
-            drawSetting(context, "Play Sound", "Play a notification sound when a splash is detected.", currY + 110, BscConfig.playSound, relMouseX, relMouseY);
-            drawSetting(context, "Ironman Only", "Only show splash notifications while on an Ironman profile.", currY + 145, BscConfig.ironmanOnly, relMouseX, relMouseY);
-            drawSetting(context, "Bingo Only", "Only show splash notifications while on a Bingo profile.", currY + 180, BscConfig.bingoOnly, relMouseX, relMouseY);
-            drawSetting(context, "Hub Warp Button", "Adds a [WARP] button to splash notifications.", currY + 215, BscConfig.showHubWarp, relMouseX, relMouseY);
-            drawSetting(context, "Splash Party Prompt", "Show the Prompt Overlay prompt for splash party invites.", currY + 250, BscConfig.showSplashPartyOverlay, relMouseX, relMouseY);
+            drawSetting(context, "Warn Hub Swap", "Warn you when joining a hub via the selector reroutes you to a different hub than the splash ping.", currY + 45, BscConfig.warnHubSwap, relMouseX, relMouseY);
+            drawSliderSetting(context, "Alert Duration", BscConfig.alertDuration, currY + 75, relMouseX, relMouseY);
+            drawColorSetting(context, "Alert Color", BscConfig.titleColor, currY + 110, relMouseX, relMouseY);
+            drawSetting(context, "Play Sound", "Play a notification sound when a splash is detected.", currY + 145, BscConfig.playSound, relMouseX, relMouseY);
+            drawSetting(context, "Ironman Only", "Only show splash notifications while on an Ironman profile.", currY + 180, BscConfig.ironmanOnly, relMouseX, relMouseY);
+            drawSetting(context, "Bingo Only", "Only show splash notifications while on a Bingo profile.", currY + 215, BscConfig.bingoOnly, relMouseX, relMouseY);
+            drawSetting(context, "Hub Warp Button", "Adds a [WARP] button to splash notifications.", currY + 250, BscConfig.showHubWarp, relMouseX, relMouseY);
+            drawSetting(context, "Splash Party Prompt", "Show the Prompt Overlay prompt for splash party invites.", currY + 285, BscConfig.showSplashPartyOverlay, relMouseX, relMouseY);
         } else if (currentTab == 6) {
             drawSubHeader(context, "Splashing", currY);
             drawSetting(context, "IQ's Way", "Click a hub request in chat to copy \"@human hub N kat | mega...\".", currY + 20, BscConfig.iqWay, relMouseX, relMouseY);
@@ -406,7 +407,7 @@ public class BscScreen extends Screen {
     private float getMaxScroll() {
         return switch (currentTab) {
             case 0 -> 360;
-            case 1 -> 115;
+            case 1 -> 150;
             case 2 -> 250;
             case 4 -> (BingoRolesRenderer.ROLES.size() * 40);
             case 5 -> 360;
@@ -515,13 +516,14 @@ public class BscScreen extends Screen {
         } else if (currentTab == 1) {
             int cY = -(int) scrollAmount;
             if (isHovering(relX, relY, tx, cY + 10, 28, 12)) { BscConfig.showTitle = !BscConfig.showTitle; BscConfig.save(); return true; }
-            if (isHovering(relX, relY, tx - 22, cY + 40, 50, 20)) { this.isDraggingSlider = true; return true; }
-            if (isHovering(relX, relY, tx, cY + 75, 28, 12)) { BscConfig.titleColor = getNextColor(BscConfig.titleColor); BscConfig.save(); return true; }
-            if (isHovering(relX, relY, tx, cY + 110, 28, 12)) { BscConfig.playSound = !BscConfig.playSound; BscConfig.save(); return true; }
-            if (isHovering(relX, relY, tx, cY + 145, 28, 12)) { BscConfig.ironmanOnly = !BscConfig.ironmanOnly; BscConfig.save(); return true; }
-            if (isHovering(relX, relY, tx, cY + 180, 28, 12)) { BscConfig.bingoOnly = !BscConfig.bingoOnly; BscConfig.save(); return true; }
-            if (isHovering(relX, relY, tx, cY + 215, 28, 12)) { BscConfig.showHubWarp = !BscConfig.showHubWarp; BscConfig.save(); return true; }
-            if (isHovering(relX, relY, tx, cY + 250, 28, 12)) { BscConfig.showSplashPartyOverlay = !BscConfig.showSplashPartyOverlay; BscConfig.save(); return true; }
+            if (isHovering(relX, relY, tx, cY + 45, 28, 12)) { BscConfig.warnHubSwap = !BscConfig.warnHubSwap; BscConfig.save(); return true; }
+            if (isHovering(relX, relY, tx - 22, cY + 75, 50, 20)) { this.isDraggingSlider = true; return true; }
+            if (isHovering(relX, relY, tx, cY + 110, 28, 12)) { BscConfig.titleColor = getNextColor(BscConfig.titleColor); BscConfig.save(); return true; }
+            if (isHovering(relX, relY, tx, cY + 145, 28, 12)) { BscConfig.playSound = !BscConfig.playSound; BscConfig.save(); return true; }
+            if (isHovering(relX, relY, tx, cY + 180, 28, 12)) { BscConfig.ironmanOnly = !BscConfig.ironmanOnly; BscConfig.save(); return true; }
+            if (isHovering(relX, relY, tx, cY + 215, 28, 12)) { BscConfig.bingoOnly = !BscConfig.bingoOnly; BscConfig.save(); return true; }
+            if (isHovering(relX, relY, tx, cY + 250, 28, 12)) { BscConfig.showHubWarp = !BscConfig.showHubWarp; BscConfig.save(); return true; }
+            if (isHovering(relX, relY, tx, cY + 285, 28, 12)) { BscConfig.showSplashPartyOverlay = !BscConfig.showSplashPartyOverlay; BscConfig.save(); return true; }
         } else if (currentTab == 6) {
             int cY = -(int) scrollAmount + 20;
             if (isHovering(relX, relY, tx, cY, 28, 12)) { BscConfig.iqWay = !BscConfig.iqWay; BscConfig.save(); return true; }

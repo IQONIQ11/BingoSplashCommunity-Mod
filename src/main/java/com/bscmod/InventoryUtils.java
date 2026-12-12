@@ -1,25 +1,47 @@
 package com.bscmod;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item.TooltipContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
 
 public class InventoryUtils {
-    public static void renderHighlight(GuiGraphicsExtractor context, Slot slot) {
-        // 1. Check if we have a stored lobby
-        if (NetworkHandler.activeLobby.isEmpty()) return;
 
-        // 2. Check if 1 minute has passed (60,000 ms)
+    /**
+     * Highlights the given slot if it contains the currently active Hub ID.
+     * Gated by {@link NetworkHandler#activeHubId} and {@link NetworkHandler#lastPingTime}.
+     * <p><i>Currently targeted for index 2 in lore, needs to be updated if the tooltip format changes.</i>
+     */
+    public static void highlightSlot(GuiGraphicsExtractor context, Slot slot) {
+        if (NetworkHandler.activeHubId.isEmpty()) return;
+
         if (System.currentTimeMillis() - NetworkHandler.lastPingTime > 60000) {
+            NetworkHandler.activeHubId = "";
             NetworkHandler.activeLobby = "";
             return;
         }
 
-        // 3. Check if the slot contains the right Hub number
-        // Hub Selector items usually have the hub number in the name: "Hub #10"
-        String itemName = slot.getItem().getHoverName().getString();
-        if (itemName.contains("#" + NetworkHandler.activeLobby)) {
-            // Draw a semi-transparent Cyan box over the slot
-            context.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x8800FFFF);
+        var mc = Minecraft.getInstance();
+        var stack = slot.getItem();
+        if (mc.player == null || !isListing(stack)) return;
+
+        var tt = stack.getTooltipLines(TooltipContext.EMPTY, mc.player, TooltipFlag.NORMAL);
+        if (!tt.isEmpty() && tt.size() >= 3) {
+
+            // Iterate all if you prefer that but imo very unlikely they update the format
+            var target = tt.get(2).getString();
+            if (!target.isBlank() && target.contains(NetworkHandler.activeHubId)) {
+                context.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x8800FFFF);
+            }
         }
+    }
+
+    private static boolean isListing(ItemStack stack) {
+        return stack != null && (stack.is(Items.QUARTZ_BLOCK) || stack.is(Items.DYED_TERRACOTTA.lightBlue()) ||
+            stack.is(Items.DYED_TERRACOTTA.red()));
+        
     }
 }
