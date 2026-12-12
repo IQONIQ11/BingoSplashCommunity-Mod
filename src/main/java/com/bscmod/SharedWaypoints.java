@@ -16,7 +16,6 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.scores.PlayerTeam;
-import net.minecraft.world.scores.Scoreboard;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -48,6 +47,13 @@ public final class SharedWaypoints {
     }
 
     private static final Logger LOGGER = LoggerFactory.getLogger("bsc");
+
+    /** Crystal Hollows is split into sub-areas; the sidebar and tab list show those names, not always "Crystal Hollows". */
+    private static final List<String> HOLLOWS_AREAS = List.of(
+            "crystal hollows", "crystal nucleus", "jungle", "jungle temple", "jungle village",
+            "mithril deposits", "mines of divan", "dragon's lair", "goblin holdout", "goblin queen's den",
+            "precursor remnants", "lost precursor city", "magma fields", "khazad-dûm", "khazad-dum",
+            "fairy grotto");
 
     /** The six Automaton parts. Canonical spelling is used on the wire. */
     private static final List<String> PARTS = List.of(
@@ -167,13 +173,6 @@ public final class SharedWaypoints {
             send("WAYPOINT_REQUEST|" + id);
         }
     }
-
-    /** Crystal Hollows is split into sub-areas; the sidebar and tab list show those names, not always "Crystal Hollows". */
-    private static final List<String> HOLLOWS_AREAS = List.of(
-            "crystal hollows", "crystal nucleus", "jungle", "jungle temple", "jungle village",
-            "mithril deposits", "mines of divan", "dragon's lair", "goblin holdout", "goblin queen's den",
-            "precursor remnants", "lost precursor city", "magma fields", "khazad-dûm", "khazad-dum",
-            "fairy grotto");
 
     private static boolean inCrystalHollows(Minecraft mc) {
         for (String line : sidebarLines(mc)) {
