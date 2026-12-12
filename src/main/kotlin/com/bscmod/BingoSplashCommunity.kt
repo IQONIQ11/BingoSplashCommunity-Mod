@@ -21,6 +21,9 @@ class BingoSplashCommunity : ClientModInitializer {
         BscBingoHud.register()
         BingoRolesRenderer.fetchLatestRoles()
         HowToBingoDisplay.register()
+        SharedWaypoints.register()
+        WaypointHud.register()
+        HubRequestCopy.register()
 
         settingsKey = KeyMappingHelper.registerKeyMapping(
             KeyMapping(
@@ -38,6 +41,27 @@ class BingoSplashCommunity : ClientModInitializer {
                         scrollQueueOpen = true
                         1
                     }
+                    .then(
+                        ClientCommands.literal("waypoints")
+                            .executes { _: CommandContext<FabricClientCommandSource> ->
+                                SharedWaypoints.listToChat()
+                                1
+                            }
+                            .then(
+                                ClientCommands.literal("clear")
+                                    .executes { _: CommandContext<FabricClientCommandSource> ->
+                                        SharedWaypoints.clearLocal()
+                                        1
+                                    }
+                            )
+                            .then(
+                                ClientCommands.literal("debug")
+                                    .executes { _: CommandContext<FabricClientCommandSource> ->
+                                        SharedWaypoints.debugToChat()
+                                        1
+                                    }
+                            )
+                    )
             )
 
             dispatcher.register(

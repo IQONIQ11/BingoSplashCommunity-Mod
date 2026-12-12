@@ -108,10 +108,14 @@ public class NetworkHandler extends Thread {
         }, 5, TimeUnit.SECONDS);
     }
 
-    public void sendMessage(String msg) {
-        if (webSocketClient != null) {
-            webSocketClient.sendText(msg, true);
-        }
+    private CompletableFuture<?> sendChain = CompletableFuture.completedFuture(null);
+
+    public synchronized void sendMessage(String msg) {
+        WebSocket ws = webSocketClient;
+        if (ws == null) return;
+        sendChain = sendChain
+                .handle((ignored, error) -> null)
+                .thenCompose(ignored -> ws.sendText(msg, true));
     }
 
     private class WebSocketListener implements WebSocket.Listener {
@@ -168,6 +172,11 @@ public class NetworkHandler extends Thread {
         if (allParts.length < 2) return;
 
         String type = allParts[0];
+
+        if (type.equals("WAYPOINT")) {
+            SharedWaypoints.onWaypointMessage(allParts);
+            return;
+        }
 
         if (type.equals("CARD_DATA")) {
             if (allParts.length < 4) return;
@@ -258,7 +267,7 @@ public class NetworkHandler extends Thread {
                                     .withBold(true)
                     ));
 
-                    PromptOverlayApi.setOverlay(new SplashPartyOverlay(senderName, command));
+                    if (BscConfig.showSplashPartyOverlay) PromptOverlayApi.setOverlay(new SplashPartyOverlay(senderName, command));
                 }
                 // Otherwise, show the WARP button if there's no p join was detected
                 else if (BscConfig.showHubWarp && !finalLobby.isEmpty()) {
@@ -271,7 +280,7 @@ public class NetworkHandler extends Thread {
                                     .withBold(true)
                     ));
 
-                    PromptOverlayApi.setOverlay(new SplashPartyOverlay(senderName, command));
+                    if (BscConfig.showSplashPartyOverlay) PromptOverlayApi.setOverlay(new SplashPartyOverlay(senderName, command));
                 }
             }
 
