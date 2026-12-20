@@ -12,10 +12,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,7 +33,7 @@ import java.util.regex.Pattern;
  * Flow:
  *  1. Every second we work out whether the player is in the Crystal Hollows and which server (lobby) they are on.
  *  2. We remember the last chest the player right-clicked.
- *  3. When that chest's GUI shows one of the six robot parts we send WAYPOINT_ADD to the backend.
+ *  3. When a chest's loot reward box in chat lists a find we send WAYPOINT_ADD to the backend.
  *  4. The backend broadcasts WAYPOINT to everyone; we keep every waypoint we receive, and only show the ones
  *     whose server ID matches the lobby we are currently in.
  *  5. When we enter a Crystal Hollows lobby we send WAYPOINT_REQUEST so we also get waypoints created before we joined.
@@ -48,29 +47,14 @@ public final class SharedWaypoints {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("bsc");
 
-    /** Crystal Hollows is split into sub-areas; the sidebar and tab list show those names, not always "Crystal Hollows". */
-    private static final List<String> HOLLOWS_AREAS = List.of(
-            "crystal hollows", "crystal nucleus", "jungle", "jungle temple", "jungle village",
-            "mithril deposits", "mines of divan", "dragon's lair", "goblin holdout", "goblin queen's den",
-            "precursor remnants", "lost precursor city", "magma fields", "khazad-dûm", "khazad-dum",
-            "fairy grotto");
-
     /** The six Automaton parts. Canonical spelling is used on the wire. */
     private static final List<String> PARTS = List.of(
             "Control Switch", "Electron Transmitter", "FTX 3070",
             "Robotron Reflector", "Superlite Motor", "Synthetic Heart");
 
-    private static final List<String> FLAWLESS_GEMS = List.of(
-            "Flawless Ruby", "Flawless Amber", "Flawless Jade", "Flawless Amethyst");
-
-    private static final List<String> OTHER_ITEMS = List.of(
-            "Prehistoric Egg", "Pickonimbus 2000", "Blue Goblin Egg");
-
     private static final long DEFAULT_TTL_MS = 30 * 60 * 1000L;
     private static final long MAX_TTL_S = 60 * 60;
     private static final int MAX_STORED = 200;
-    /** The chest GUI must open within this long after we clicked a chest block. */
-    private static final long CLICK_WINDOW_MS = 4000;
 
     // Scoreboard shows "m123A" (mini) / "M45B" (mega); we normalise to "mini123A" / "mega45B".
     // Hypixel shows "m87DJ" in the sidebar and "mini87DJ" in the tab list. The suffix is 1-2 letters.
@@ -87,9 +71,6 @@ public final class SharedWaypoints {
 
     private static BlockPos lastChestPos = null;
     private static long lastChestClickMs = 0;
-    private static BlockPos activeMenuChest = null;
-    private static boolean menuInspected = false;
-    private static boolean menuReported = false;
 
     /** Lobby ID from /locraw output in chat: {"server":"mini123A",...}. Only set if the player runs /locraw. */
     private static final Pattern LOCRAW_SERVER = Pattern.compile("\"server\"\\s*:\\s*\"((?:mini|mega)\\d{1,4}[A-Z]{1,2})\"");
@@ -98,7 +79,9 @@ public final class SharedWaypoints {
     // "LOOT CHEST COLLECTED" reward box in chat. Each line arrives as its own chat message:
     // top bar, header, REWARDS, reward lines, closing bar.
     private static final long REWARD_CLICK_WINDOW_MS = 15000;
+    private static final double REWARD_MAX_DISTANCE_SQ = 8.0 * 8.0;
     private static boolean rewardBoxOpen = false;
+    private static long rewardBoxStartedMs = 0;
     private static String rewardBoxPart = null;
     private static boolean rewardBoxLockpicked = false;
 
@@ -118,6 +101,9 @@ public final class SharedWaypoints {
                 if (state.is(Blocks.CHEST) || state.is(Blocks.TRAPPED_CHEST)) {
                     lastChestPos = pos;
                     lastChestClickMs = System.currentTimeMillis();
+                    // The player is opening this chest, so its waypoint is hidden for them from now on.
+                    claimed.put(makeKey(currentServerId, pos.getX(), pos.getY(), pos.getZ()),
+                            lastChestClickMs + DEFAULT_TTL_MS);
                 }
             }
             return InteractionResult.PASS;
@@ -131,7 +117,6 @@ public final class SharedWaypoints {
         if (mc.player == null || mc.level == null) {
             currentServerId = null;
             lastRequestedServerId = null;
-            resetMenu();
             return;
         }
         if (!BscConfig.receivePings) return; // "Mod Toggle" switches the whole mod off
@@ -140,9 +125,6 @@ public final class SharedWaypoints {
         if (tickCounter % 20 == 0) {
             updateServerState(mc);
             purgeExpired();
-        }
-        if (tickCounter % 4 == 0) {
-            scanOpenChest(mc);
         }
         if (tickCounter % 10 == 0) {
             scanKeyGuardians(mc);
@@ -173,6 +155,13 @@ public final class SharedWaypoints {
             send("WAYPOINT_REQUEST|" + id);
         }
     }
+
+    /** Crystal Hollows is split into sub-areas; the sidebar and tab list show those names, not always "Crystal Hollows". */
+    private static final List<String> HOLLOWS_AREAS = List.of(
+            "crystal hollows", "crystal nucleus", "jungle", "jungle temple", "jungle village",
+            "mithril deposits", "mines of divan", "dragon's lair", "goblin holdout", "goblin queen's den",
+            "precursor remnants", "lost precursor city", "magma fields", "khazad-dûm", "khazad-dum",
+            "fairy grotto");
 
     private static boolean inCrystalHollows(Minecraft mc) {
         for (String line : sidebarLines(mc)) {
@@ -231,21 +220,34 @@ public final class SharedWaypoints {
 
         if (lower.equals("loot chest collected")) {
             rewardBoxOpen = true;
+            rewardBoxStartedMs = System.currentTimeMillis();
             rewardBoxPart = null;
             rewardBoxLockpicked = false;
             return;
         }
         if (!rewardBoxOpen) return;
 
-        if (line.startsWith("▬")) { // closing bar
+        // A box that has been open too long is dead: forget it, never share from it.
+        if (System.currentTimeMillis() - rewardBoxStartedMs > REWARD_CLICK_WINDOW_MS) {
+            rewardBoxOpen = false;
+            return;
+        }
+
+        // Closing bar: any line made only of separator characters.
+        if (line.length() >= 5 && line.matches("[▬═━=\\-_]+")) {
             rewardBoxOpen = false;
             finishRewardBox();
             return;
         }
-        if (lower.contains("lockpick")) rewardBoxLockpicked = true;
+        if (lower.contains("lockpick")) rewardBoxLockpicked = true; // TODO: confirm the real lockpicked chat text
         if (rewardBoxPart == null) rewardBoxPart = matchWaypointItem(line);
     }
 
+    private static final List<String> FLAWLESS_GEMS = List.of(
+            "Flawless Ruby", "Flawless Amber", "Flawless Jade", "Flawless Amethyst");
+
+    private static final List<String> OTHER_ITEMS = List.of(
+            "Key Guardian", "Prehistoric Egg", "Pickonimbus 2000", "Blue Goblin Egg");
 
     /** Every find is shared. The config toggles only control what each player sees on their HUD. */
     private static String matchWaypointItem(String line) {
@@ -277,7 +279,12 @@ public final class SharedWaypoints {
         if (part == null || rewardBoxLockpicked) return;
         BlockPos pos = lastChestPos;
         if (pos == null || System.currentTimeMillis() - lastChestClickMs > REWARD_CLICK_WINDOW_MS) return;
-        Minecraft.getInstance().execute(() -> reportFind(part, pos));
+        Minecraft.getInstance().execute(() -> {
+            // Only share a find that came from a chest right next to the player.
+            if (Minecraft.getInstance().player == null) return;
+            if (Minecraft.getInstance().player.blockPosition().distSqr(pos) > REWARD_MAX_DISTANCE_SQ) return;
+            reportFind(part, pos);
+        });
     }
 
     private static String matchServerId(String line) {
@@ -311,50 +318,6 @@ public final class SharedWaypoints {
                 + " chatServerId=" + chatServerId);
         for (String line : sidebarLines(mc)) chat("§8sidebar: §f" + line);
         for (String line : tabLines(mc)) chat("§8tab: §f" + line);
-    }
-
-    // ------------------------------------------------------------------
-    // Detecting a robot part in a chest the player just opened
-    // ------------------------------------------------------------------
-
-    private static void scanOpenChest(Minecraft mc) {
-        if (currentServerId == null || !(mc.player.containerMenu instanceof ChestMenu menu)) {
-            resetMenu();
-            return;
-        }
-
-        if (!menuInspected) {
-            menuInspected = true;
-            boolean openedFromChestClick = lastChestPos != null
-                    && System.currentTimeMillis() - lastChestClickMs <= CLICK_WINDOW_MS;
-            // Chest GUIs that did NOT come from clicking a chest block (Auction House, Bazaar...) are ignored.
-            if (openedFromChestClick) {
-                activeMenuChest = lastChestPos;
-                // The player is opening this chest now, so they don't need a waypoint for it anymore.
-                claimed.put(makeKey(currentServerId, activeMenuChest.getX(), activeMenuChest.getY(), activeMenuChest.getZ()),
-                        System.currentTimeMillis() + DEFAULT_TTL_MS);
-            }
-        }
-        if (activeMenuChest == null || menuReported) return;
-
-        // Only the chest's own slots, never the player's inventory part of the menu.
-        int chestSlots = menu.getRowCount() * 9;
-        for (int i = 0; i < chestSlots; i++) {
-            ItemStack stack = menu.getSlot(i).getItem();
-            if (stack.isEmpty()) continue;
-            String part = matchPart(stack.getHoverName().getString());
-            if (part != null) {
-                menuReported = true;
-                reportFind(part, activeMenuChest);
-                return;
-            }
-        }
-    }
-
-    private static void resetMenu() {
-        activeMenuChest = null;
-        menuInspected = false;
-        menuReported = false;
     }
 
     private static String matchPart(String rawName) {
