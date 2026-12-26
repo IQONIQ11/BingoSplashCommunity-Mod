@@ -23,6 +23,7 @@ class BingoSplashCommunity : ClientModInitializer {
         HowToBingoDisplay.register()
         SharedWaypoints.register()
         WaypointHud.register()
+        MiningEventReporter.register()
         HubRequestCopy.register()
 
         settingsKey = KeyMappingHelper.registerKeyMapping(

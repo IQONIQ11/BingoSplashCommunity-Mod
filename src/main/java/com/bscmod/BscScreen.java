@@ -314,6 +314,9 @@ public class BscScreen extends Screen {
                 String subText = (currentTab == 2) ? "Receive a notification when this item is found." : "Receive an alert when this event begins.";
                 drawSetting(context, (currentTab == 2) ? getMiningTitle(i) : getEventTitle(i), subText, currY + (SPACING * i), (currentTab == 2) ? getMiningValue(i) : getEventValue(i), relMouseX, relMouseY);
             }
+            if (currentTab == 3) {
+                drawSetting(context, "Share Events", "Ping Discord for events in your lobby.", currY + (SPACING * count), BscConfig.shareEvents, relMouseX, relMouseY);
+            }
         }
     }
 
@@ -409,6 +412,7 @@ public class BscScreen extends Screen {
             case 0 -> 360;
             case 1 -> 150;
             case 2 -> 250;
+            case 3 -> 150;
             case 4 -> (BingoRolesRenderer.ROLES.size() * 40);
             case 5 -> 360;
             case 6 -> 40;
@@ -550,6 +554,7 @@ public class BscScreen extends Screen {
             if (isHovering(relX, relY, tx, cY, 28, 12)) { BscConfig.wpBlueGoblinEgg = !BscConfig.wpBlueGoblinEgg; BscConfig.save(); return true; }
         } else if (currentTab == 2 || currentTab == 3) {
             int sY = -(int) scrollAmount;
+            if (currentTab == 3 && isHovering(relX, relY, tx, sY + (SPACING * 6), 28, 12)) { BscConfig.shareEvents = !BscConfig.shareEvents; BscConfig.save(); return true; }
             for (int i = 0; i < (currentTab == 2 ? 12 : 6); i++) {
                 if (isHovering(relX, relY, tx, sY + (SPACING * i), 28, 12)) {
                     if (currentTab == 2) toggleMining(i); else toggleEvent(i);
