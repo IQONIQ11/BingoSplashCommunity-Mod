@@ -253,7 +253,9 @@ public class NetworkHandler extends Thread {
         client.execute(() -> {
             currentSplashDiscordId = senderDiscordId;
 
-            MutableComponent mainMsg = Component.literal("§b§l[BSC] §e" + senderName + ": §f" + actualContent);
+            String shownContent = DiscordFormat.clean(actualContent);
+
+            MutableComponent mainMsg = Component.literal("§b§l[BSC] §e" + senderName + ": §f" + shownContent);
 
             if (pingType.equalsIgnoreCase("SPLASH")) {
                 // Check if the ping includes a party join request
@@ -304,7 +306,7 @@ public class NetworkHandler extends Thread {
 
                 int stayTicks = (int) (BscConfig.alertDuration * 20);
                 client.gui.hud.setTitle(titleText);
-                client.gui.hud.setSubtitle(Component.literal("§f" + actualContent));
+                client.gui.hud.setSubtitle(Component.literal("§f" + shownContent));
                 client.gui.hud.setTimes(10, stayTicks, 20);
             }
 
