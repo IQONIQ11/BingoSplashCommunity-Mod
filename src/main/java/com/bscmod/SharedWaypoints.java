@@ -93,6 +93,7 @@ public final class SharedWaypoints {
     private static final long REWARD_CLICK_WINDOW_MS = 15000;
     private static final double REWARD_MAX_DISTANCE_SQ = 8.0 * 8.0;
     private static boolean rewardBoxOpen = false;
+    private static long rewardBoxStartedMs = 0;
     private static String rewardBoxPart = null;
     private static boolean rewardBoxLockpicked = false;
 
@@ -224,13 +225,21 @@ public final class SharedWaypoints {
 
         if (lower.equals("loot chest collected")) {
             rewardBoxOpen = true;
+            rewardBoxStartedMs = System.currentTimeMillis();
             rewardBoxPart = null;
             rewardBoxLockpicked = false;
             return;
         }
         if (!rewardBoxOpen) return;
 
-        if (line.startsWith("▬")) { // closing bar
+        // A box that has been open too long is dead: forget it, never share from it.
+        if (System.currentTimeMillis() - rewardBoxStartedMs > REWARD_CLICK_WINDOW_MS) {
+            rewardBoxOpen = false;
+            return;
+        }
+
+        // Closing bar: any line made only of separator characters.
+        if (line.length() >= 5 && line.matches("[▬═━=\\-_]+")) {
             rewardBoxOpen = false;
             finishRewardBox();
             return;
