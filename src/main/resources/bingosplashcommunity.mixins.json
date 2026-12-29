@@ -3,7 +3,9 @@
 	"package": "com.bscmod.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"AbstractContainerScreenMixin"
+		"AbstractContainerScreenMixin",
+		"BossHealthOverlayAccessor",
+		"ClientPacketListenerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
