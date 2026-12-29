@@ -76,17 +76,22 @@ public class UpdateChecker {
     private static boolean isNewerVersion(String latest) {
         if(CURRENT_VERSION == null) return false;
 
-        String[] currentParts = CURRENT_VERSION.split("\\.");
-        String[] latestParts = latest.split("\\.");
+        String[] currentParts = modVersionParts(CURRENT_VERSION);
+        String[] latestParts = modVersionParts(latest);
         int length = Math.max(currentParts.length, latestParts.length);
 
         for (int i = 0; i < length; i++) {
-            int v1 = i < currentParts.length ? Integer.parseInt(currentParts[i].replaceAll("[^0-9]", "")) : 0;
-            int v2 = i < latestParts.length ? Integer.parseInt(latestParts[i].replaceAll("[^0-9]", "")) : 0;
+            int v1 = i < currentParts.length ? Integer.parseInt(currentParts[i]) : 0;
+            int v2 = i < latestParts.length ? Integer.parseInt(latestParts[i]) : 0;
             if (v2 > v1) return true;
             if (v1 > v2) return false;
         }
         return false;
+    }
+
+    // "1.1.3-26.2" -> ["1", "1", "3"], "1.1.0" -> ["1", "1", "0"]
+    private static String[] modVersionParts(String version) {
+        return version.split("-", 2)[0].split("\\.");
     }
 
     private static void sendUpdateMessage(Minecraft mc) {
