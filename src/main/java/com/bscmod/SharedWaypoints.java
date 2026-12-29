@@ -14,7 +14,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.scores.PlayerTeam;
-import net.minecraft.world.scores.Scoreboard;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -33,7 +32,7 @@ import java.util.regex.Pattern;
  * Flow:
  *  1. Every second we work out whether the player is in the Crystal Hollows and which server (lobby) they are on.
  *  2. We remember the last chest the player right-clicked.
- *  3. When a chest's loot reward box in chat lists a find we send WAYPOINT_ADD to the backend.
+ *  3. When that chest's GUI shows one of the six robot parts we send WAYPOINT_ADD to the backend.
  *  4. The backend broadcasts WAYPOINT to everyone; we keep every waypoint we receive, and only show the ones
  *     whose server ID matches the lobby we are currently in.
  *  5. When we enter a Crystal Hollows lobby we send WAYPOINT_REQUEST so we also get waypoints created before we joined.
@@ -47,10 +46,23 @@ public final class SharedWaypoints {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("bsc");
 
+    /** Crystal Hollows is split into sub-areas; the sidebar and tab list show those names, not always "Crystal Hollows". */
+    private static final List<String> HOLLOWS_AREAS = List.of(
+            "crystal hollows", "crystal nucleus", "jungle", "jungle temple", "jungle village",
+            "mithril deposits", "mines of divan", "dragon's lair", "goblin holdout", "goblin queen's den",
+            "precursor remnants", "lost precursor city", "magma fields", "khazad-dûm", "khazad-dum",
+            "fairy grotto");
+
     /** The six Automaton parts. Canonical spelling is used on the wire. */
     private static final List<String> PARTS = List.of(
             "Control Switch", "Electron Transmitter", "FTX 3070",
             "Robotron Reflector", "Superlite Motor", "Synthetic Heart");
+
+    private static final List<String> FLAWLESS_GEMS = List.of(
+            "Flawless Ruby", "Flawless Amber", "Flawless Jade", "Flawless Amethyst");
+
+    private static final List<String> OTHER_ITEMS = List.of(
+            "Prehistoric Egg", "Pickonimbus 2000", "Blue Goblin Egg");
 
     private static final long DEFAULT_TTL_MS = 30 * 60 * 1000L;
     private static final long MAX_TTL_S = 60 * 60;
@@ -156,13 +168,6 @@ public final class SharedWaypoints {
         }
     }
 
-    /** Crystal Hollows is split into sub-areas; the sidebar and tab list show those names, not always "Crystal Hollows". */
-    private static final List<String> HOLLOWS_AREAS = List.of(
-            "crystal hollows", "crystal nucleus", "jungle", "jungle temple", "jungle village",
-            "mithril deposits", "mines of divan", "dragon's lair", "goblin holdout", "goblin queen's den",
-            "precursor remnants", "lost precursor city", "magma fields", "khazad-dûm", "khazad-dum",
-            "fairy grotto");
-
     private static boolean inCrystalHollows(Minecraft mc) {
         for (String line : sidebarLines(mc)) {
             if (isHollowsArea(line)) return true;
@@ -194,7 +199,7 @@ public final class SharedWaypoints {
     }
 
     /** Every tab list entry, colours removed. */
-    private static List<String> tabLines(Minecraft mc) {
+    static List<String> tabLines(Minecraft mc) {
         List<String> out = new ArrayList<>();
         ClientPacketListener connection = mc.getConnection();
         if (connection == null) return out;
@@ -239,15 +244,10 @@ public final class SharedWaypoints {
             finishRewardBox();
             return;
         }
-        if (lower.contains("lockpick")) rewardBoxLockpicked = true; // TODO: confirm the real lockpicked chat text
+        if (lower.contains("lockpick")) rewardBoxLockpicked = true;
         if (rewardBoxPart == null) rewardBoxPart = matchWaypointItem(line);
     }
 
-    private static final List<String> FLAWLESS_GEMS = List.of(
-            "Flawless Ruby", "Flawless Amber", "Flawless Jade", "Flawless Amethyst");
-
-    private static final List<String> OTHER_ITEMS = List.of(
-            "Key Guardian", "Prehistoric Egg", "Pickonimbus 2000", "Blue Goblin Egg");
 
     /** Every find is shared. The config toggles only control what each player sees on their HUD. */
     private static String matchWaypointItem(String line) {
@@ -298,7 +298,7 @@ public final class SharedWaypoints {
     }
 
     /** The sidebar's date line ends with the server ID; the tab list is checked too. */
-    private static String readServerId(Minecraft mc) {
+    static String readServerId(Minecraft mc) {
         for (String line : sidebarLines(mc)) {
             String id = matchServerId(line);
             if (id != null) return id;
@@ -488,11 +488,11 @@ public final class SharedWaypoints {
         mc.execute(() -> mc.gui.chatListener().handleSystemMessage(Component.literal(message), false));
     }
 
-    private static void send(String message) {
+    static void send(String message) {
         try {
             BingoSplashCommunity.Companion.getNetworkHandler().sendMessage(message);
         } catch (RuntimeException e) {
-            LOGGER.debug("[BSC] Could not send waypoint message", e);
+            LOGGER.debug("[BSC] Could not send message to the backend", e);
         }
     }
 }

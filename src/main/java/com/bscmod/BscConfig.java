@@ -28,6 +28,7 @@ public class BscConfig {
     public static boolean showHubWarp = false;
     public static boolean shareWaypoints = true;
     public static boolean showWaypoints = true;
+    public static boolean shareEvents = true;
     public static boolean waypointHudBingoOnly = false;
 
     public static boolean bingoCardBingoProfileOnly = false;
@@ -91,6 +92,7 @@ public class BscConfig {
             data.showHubWarp = showHubWarp;
             data.shareWaypoints = shareWaypoints;
             data.showWaypoints = showWaypoints;
+            data.shareEvents = shareEvents;
             data.waypointHudBingoOnly = waypointHudBingoOnly;
             data.waypointHudX = waypointHudX;
             data.waypointHudY = waypointHudY;
@@ -171,6 +173,7 @@ public class BscConfig {
                 showHubWarp = data.showHubWarp;
                 shareWaypoints = data.shareWaypoints;
                 showWaypoints = data.showWaypoints;
+                shareEvents = data.shareEvents;
                 waypointHudBingoOnly = data.waypointHudBingoOnly;
                 waypointHudX = data.waypointHudX;
                 waypointHudY = data.waypointHudY;
@@ -237,6 +240,7 @@ public class BscConfig {
         boolean showSplashPartyOverlay = true, showHubRequestOverlay = true;
         boolean warnHubSwap = true;
         boolean shareWaypoints = true, showWaypoints = true, waypointHudBingoOnly = false;
+        boolean shareEvents = true;
         int waypointHudX = 10, waypointHudY = 100;
         float waypointHudScale = 1.0f;
         int waypointHudColor = 0xFFFFAA00;
