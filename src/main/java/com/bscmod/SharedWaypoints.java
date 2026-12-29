@@ -12,8 +12,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.scores.PlayerTeam;
 import org.slf4j.Logger;
@@ -69,8 +67,6 @@ public final class SharedWaypoints {
     private static final long DEFAULT_TTL_MS = 30 * 60 * 1000L;
     private static final long MAX_TTL_S = 60 * 60;
     private static final int MAX_STORED = 200;
-    /** The chest GUI must open within this long after we clicked a chest block. */
-    private static final long CLICK_WINDOW_MS = 4000;
 
     // Scoreboard shows "m123A" (mini) / "M45B" (mega); we normalise to "mini123A" / "mega45B".
     // Hypixel shows "m87DJ" in the sidebar and "mini87DJ" in the tab list. The suffix is 1-2 letters.
@@ -87,9 +83,6 @@ public final class SharedWaypoints {
 
     private static BlockPos lastChestPos = null;
     private static long lastChestClickMs = 0;
-    private static BlockPos activeMenuChest = null;
-    private static boolean menuInspected = false;
-    private static boolean menuReported = false;
 
     /** Lobby ID from /locraw output in chat: {"server":"mini123A",...}. Only set if the player runs /locraw. */
     private static final Pattern LOCRAW_SERVER = Pattern.compile("\"server\"\\s*:\\s*\"((?:mini|mega)\\d{1,4}[A-Z]{1,2})\"");
@@ -131,7 +124,6 @@ public final class SharedWaypoints {
         if (mc.player == null || mc.level == null) {
             currentServerId = null;
             lastRequestedServerId = null;
-            resetMenu();
             return;
         }
         if (!BscConfig.receivePings) return; // "Mod Toggle" switches the whole mod off
@@ -140,9 +132,6 @@ public final class SharedWaypoints {
         if (tickCounter % 20 == 0) {
             updateServerState(mc);
             purgeExpired();
-        }
-        if (tickCounter % 4 == 0) {
-            scanOpenChest(mc);
         }
         if (tickCounter % 10 == 0) {
             scanKeyGuardians(mc);
@@ -311,50 +300,6 @@ public final class SharedWaypoints {
                 + " chatServerId=" + chatServerId);
         for (String line : sidebarLines(mc)) chat("§8sidebar: §f" + line);
         for (String line : tabLines(mc)) chat("§8tab: §f" + line);
-    }
-
-    // ------------------------------------------------------------------
-    // Detecting a robot part in a chest the player just opened
-    // ------------------------------------------------------------------
-
-    private static void scanOpenChest(Minecraft mc) {
-        if (currentServerId == null || !(mc.player.containerMenu instanceof ChestMenu menu)) {
-            resetMenu();
-            return;
-        }
-
-        if (!menuInspected) {
-            menuInspected = true;
-            boolean openedFromChestClick = lastChestPos != null
-                    && System.currentTimeMillis() - lastChestClickMs <= CLICK_WINDOW_MS;
-            // Chest GUIs that did NOT come from clicking a chest block (Auction House, Bazaar...) are ignored.
-            if (openedFromChestClick) {
-                activeMenuChest = lastChestPos;
-                // The player is opening this chest now, so they don't need a waypoint for it anymore.
-                claimed.put(makeKey(currentServerId, activeMenuChest.getX(), activeMenuChest.getY(), activeMenuChest.getZ()),
-                        System.currentTimeMillis() + DEFAULT_TTL_MS);
-            }
-        }
-        if (activeMenuChest == null || menuReported) return;
-
-        // Only the chest's own slots, never the player's inventory part of the menu.
-        int chestSlots = menu.getRowCount() * 9;
-        for (int i = 0; i < chestSlots; i++) {
-            ItemStack stack = menu.getSlot(i).getItem();
-            if (stack.isEmpty()) continue;
-            String part = matchPart(stack.getHoverName().getString());
-            if (part != null) {
-                menuReported = true;
-                reportFind(part, activeMenuChest);
-                return;
-            }
-        }
-    }
-
-    private static void resetMenu() {
-        activeMenuChest = null;
-        menuInspected = false;
-        menuReported = false;
     }
 
     private static String matchPart(String rawName) {
