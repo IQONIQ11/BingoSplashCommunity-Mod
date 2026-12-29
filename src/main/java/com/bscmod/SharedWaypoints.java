@@ -91,6 +91,7 @@ public final class SharedWaypoints {
     // "LOOT CHEST COLLECTED" reward box in chat. Each line arrives as its own chat message:
     // top bar, header, REWARDS, reward lines, closing bar.
     private static final long REWARD_CLICK_WINDOW_MS = 15000;
+    private static final double REWARD_MAX_DISTANCE_SQ = 8.0 * 8.0;
     private static boolean rewardBoxOpen = false;
     private static String rewardBoxPart = null;
     private static boolean rewardBoxLockpicked = false;
@@ -111,6 +112,9 @@ public final class SharedWaypoints {
                 if (state.is(Blocks.CHEST) || state.is(Blocks.TRAPPED_CHEST)) {
                     lastChestPos = pos;
                     lastChestClickMs = System.currentTimeMillis();
+                    // The player is opening this chest, so its waypoint is hidden for them from now on.
+                    claimed.put(makeKey(currentServerId, pos.getX(), pos.getY(), pos.getZ()),
+                            lastChestClickMs + DEFAULT_TTL_MS);
                 }
             }
             return InteractionResult.PASS;
@@ -266,7 +270,12 @@ public final class SharedWaypoints {
         if (part == null || rewardBoxLockpicked) return;
         BlockPos pos = lastChestPos;
         if (pos == null || System.currentTimeMillis() - lastChestClickMs > REWARD_CLICK_WINDOW_MS) return;
-        Minecraft.getInstance().execute(() -> reportFind(part, pos));
+        Minecraft.getInstance().execute(() -> {
+            // Only share a find that came from a chest right next to the player.
+            if (Minecraft.getInstance().player == null) return;
+            if (Minecraft.getInstance().player.blockPosition().distSqr(pos) > REWARD_MAX_DISTANCE_SQ) return;
+            reportFind(part, pos);
+        });
     }
 
     private static String matchServerId(String line) {
