@@ -55,7 +55,10 @@ public class BscBingoCardScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
+        int mouseX = guiGraphics.mouseX();
+        int mouseY = guiGraphics.mouseY();
+
         guiGraphics.fill(0, 0, this.width, this.height, 0x90000000);
 
         int slotSize = 54;
@@ -120,7 +123,7 @@ public class BscBingoCardScreen extends Screen {
         }
 
         if (activeTooltipLines != null) renderCustomTooltip(guiGraphics, activeTooltipLines, mouseX, mouseY);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(guiGraphics);
     }
 
     @Override

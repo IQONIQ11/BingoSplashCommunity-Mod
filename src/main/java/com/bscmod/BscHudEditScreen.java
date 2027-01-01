@@ -28,7 +28,7 @@ public class BscHudEditScreen extends Screen {
     public boolean isPauseScreen() { return false; }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
         // --- Header Title ---
         String headerTitle = "§b§lHUD EDITOR MODE";
         context.text(this.font, headerTitle, this.width / 2, 10, 0xFFFFFFFF);
@@ -71,7 +71,7 @@ public class BscHudEditScreen extends Screen {
         // Footer Instructions
         context.centeredText(this.font, "§7Click elements to move §8| §7Drag corners to scale", this.width / 2, this.height - 15, 0xAAAAAA);
 
-        super.extractRenderState(context, mouseX, mouseY, delta);
+        super.extractRenderState(context);
     }
 
     private void renderEditorElement(GuiGraphicsExtractor context, String label, int x, int y, int baseW, int baseH, float scale, boolean isDragging, boolean isResizing, boolean renderScale) {

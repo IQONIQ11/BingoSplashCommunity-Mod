@@ -3,10 +3,10 @@ package com.bscmod;
 import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.joml.Vector2f;
@@ -57,7 +57,10 @@ public class BscScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+
         context.fill(0, 0, this.width, this.height, 0xAA000000);
         context.fill(x, y, x + windowWidth, y + windowHeight, 0xFF121212);
         context.fill(x, y, x + SIDEBAR_WIDTH, y + windowHeight, 0xFF181818);
@@ -65,7 +68,7 @@ public class BscScreen extends Screen {
 
         int logoX = x + (SIDEBAR_WIDTH - LOGO_SIZE) / 2;
         int logoY = y + 12;
-        context.blit(RenderPipelines.GUI_TEXTURED, MOD_LOGO, logoX, logoY, 0.0f, 0.0f, LOGO_SIZE, LOGO_SIZE, LOGO_SIZE, LOGO_SIZE);
+        context.blit(GuiPipeline.TEXTURED, MOD_LOGO, logoX, logoY, 0.0f, 0.0f, LOGO_SIZE, LOGO_SIZE, LOGO_SIZE, LOGO_SIZE);
 
         drawTab(context, "General", y + 125, currentTab == 0);
         drawTab(context, "Splashes", y + 155, currentTab == 1);
@@ -136,7 +139,7 @@ public class BscScreen extends Screen {
         int totalDiscordWidth = iconSize + gap + this.font.width(discordText);
         int discordStartX = x + (SIDEBAR_WIDTH - totalDiscordWidth) / 2;
 
-        context.blit(RenderPipelines.GUI_TEXTURED, DISCORD_ICON, discordStartX, footerY - 2, 0.0f, 0.0f, iconSize, iconSize, iconSize, iconSize);
+        context.blit(GuiPipeline.TEXTURED, DISCORD_ICON, discordStartX, footerY - 2, 0.0f, 0.0f, iconSize, iconSize, iconSize, iconSize);
         context.text(this.font, "§9" + discordText, discordStartX + iconSize + gap, footerY - 1, 0xFFFFFFFF, true);
 
         int startX = x + SIDEBAR_WIDTH + 15;

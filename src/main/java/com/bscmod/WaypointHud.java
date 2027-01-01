@@ -24,7 +24,7 @@ public final class WaypointHud {
     private static final String[] ARROWS = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
 
     public static void register() {
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("bingosplashcommunity", "shared_waypoints"), (context, _) -> {
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("bingosplashcommunity", "shared_waypoints"), (context) -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.gui.hud.isHidden()) return;
             if (!BscConfig.receivePings || !BscConfig.showWaypoints) return;

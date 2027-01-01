@@ -31,7 +31,7 @@ object HowToBingoDisplay {
             onChatMessage(message.string)
         })
 
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("bingosplashcommunity", "bingo_guide")) { context, _ ->
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("bingosplashcommunity", "bingo_guide")) { context ->
             val client = Minecraft.getInstance()
             if (client.player == null || client.gui.hud.isHidden) return@addLast
             if (client.gui.screen() is BscScreen || client.gui.screen() is BscHudEditScreen) return@addLast

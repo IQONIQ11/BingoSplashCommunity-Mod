@@ -47,7 +47,7 @@ public class BscBingoHud {
             }
         });
 
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("bingosplashcommunity", "bingo_card_timer"), (context, _) -> {
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("bingosplashcommunity", "bingo_card_timer"), (context) -> {
             Minecraft client = Minecraft.getInstance();
             if (client.player == null || client.gui.hud.isHidden()) return;
             if (client.gui.screen() instanceof BscScreen || client.gui.screen() instanceof BscHudEditScreen) return;
