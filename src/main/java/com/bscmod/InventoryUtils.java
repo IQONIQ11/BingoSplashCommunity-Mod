@@ -2,7 +2,7 @@ package com.bscmod;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.world.inventory.Slot;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.world.item.Item.TooltipContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -15,7 +15,7 @@ public class InventoryUtils {
      * Gated by {@link NetworkHandler#activeHubId} and {@link NetworkHandler#lastPingTime}.
      * <p><i>Currently targeted for index 2 in lore, needs to be updated if the tooltip format changes.</i>
      */
-    public static void highlightSlot(GuiGraphicsExtractor context, Slot slot) {
+    public static void highlightSlot(GuiGraphicsExtractor context, SlotWidget slotWidget) {
         if (NetworkHandler.activeHubId.isEmpty()) return;
 
         if (System.currentTimeMillis() - NetworkHandler.lastPingTime > 60000) {
@@ -25,7 +25,7 @@ public class InventoryUtils {
         }
 
         var mc = Minecraft.getInstance();
-        var stack = slot.getItem();
+        var stack = slotWidget.slot().getItem();
         if (mc.player == null || !isListing(stack)) return;
 
         var tt = stack.getTooltipLines(TooltipContext.EMPTY, mc.player, TooltipFlag.NORMAL);
@@ -34,7 +34,7 @@ public class InventoryUtils {
             // Iterate all if you prefer that but imo very unlikely they update the format
             var target = tt.get(2).getString();
             if (!target.isBlank() && target.contains(NetworkHandler.activeHubId)) {
-                context.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x8800FFFF);
+                context.fill(slotWidget.getX(), slotWidget.getY(), slotWidget.getX() + 16, slotWidget.getY() + 16, 0x8800FFFF);
             }
         }
     }

@@ -32,7 +32,7 @@ public abstract class AbstractContainerScreenMixin {
     private void extractSlots(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         for(SlotGroup group : slotGroups) {
             for(SlotWidget slotWidget : group.children()) {
-                InventoryUtils.highlightSlot(graphics, slotWidget.slot());
+                InventoryUtils.highlightSlot(graphics, slotWidget);
             }
         }
     }
